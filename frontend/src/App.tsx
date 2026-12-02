@@ -39,6 +39,7 @@ import {
 import { defaultQuestion } from "./types";
 import { analyzeFollowup } from "./analysis/followup";
 import { parseCohortCSV, cohortFileDates } from "./cohortFiles";
+import { todayIn } from "./analysis/timeZone";
 interface Dashboard {
   title: string;
   start: string | null;
@@ -130,6 +131,7 @@ export default function App() {
   }
   function importRegistrations(data: RegistrationImport) {
     const base = emptySession();
+    const currentDay = todayIn(data.time_zone);
     setProvidedDates(null);
     setDateChoice("");
     setPendingExclusions({});
@@ -143,6 +145,7 @@ export default function App() {
       new_accounts: {
         start: data.start,
         end: data.end,
+        time_zone: data.time_zone,
         unavailable: data.unavailable,
         excluded: data.excluded,
       },
@@ -151,12 +154,17 @@ export default function App() {
         title: t("newAccounts.analysisTitle"),
         start: data.start,
         end: data.end,
+        reference: currentDay,
         scope: "custom",
         projects: [...PRESET_PROJECTS],
         selection: "all",
         exclude_automation: true,
         pre_days: 1,
-        observation: { mode: "registration", start: data.start, end: today() },
+        observation: {
+          mode: "registration",
+          start: data.start,
+          end: currentDay,
+        },
       },
       question: {
         ...defaultQuestion(),
@@ -198,11 +206,12 @@ export default function App() {
   function validateDates() {
     const p = s.params;
     const window = creationWindow(p);
+    const currentDay = todayIn(s.new_accounts?.time_zone);
     if (p.observation) {
       const o = p.observation;
       if (
         !o.end ||
-        o.end > today() ||
+        o.end > currentDay ||
         (o.mode === "period" && (!o.start || o.start > o.end)) ||
         (o.mode === "registration" && o.end < s.new_accounts!.end) ||
         (p.scope === "custom" && !p.projects.length)
@@ -213,7 +222,7 @@ export default function App() {
       !p.start ||
       !p.end ||
       p.start > p.end ||
-      p.end > today() ||
+      p.end > currentDay ||
       p.pre_days < 1 ||
       p.pre_threshold < 0 ||
       p.creation_before < 0 ||
@@ -942,6 +951,7 @@ export default function App() {
               </details>
             )}
             <QualificationTable
+              timeZone={s.new_accounts?.time_zone}
               disabled={busy}
               accounts={s.cohort}
               start={s.params.start}
@@ -1004,7 +1014,11 @@ export default function App() {
               })}
             </p>
             {result.n === 0 && <p className="notice">{t("zeroSelection")}</p>}
-            <SelectionReview rows={result.rows} params={s.params} />
+            <SelectionReview
+              rows={result.rows}
+              params={s.params}
+              timeZone={s.new_accounts?.time_zone}
+            />
             {s.new_accounts ? (
               <ObservationSettings
                 session={s}
@@ -1119,6 +1133,7 @@ export default function App() {
                       ? s.params.observation.start
                       : s.params.start,
                   end: s.params.observation?.end ?? s.params.end,
+                  timeZone: s.new_accounts?.time_zone ?? "UTC",
                   scope: t("scopes." + s.params.scope),
                   selection: t("selections." + s.params.selection),
                 },

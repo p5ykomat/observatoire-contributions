@@ -120,12 +120,19 @@ async function mocks(page: Page) {
   });
 }
 
-async function importAccounts(page: Page) {
+async function importAccounts(
+  page: Page,
+  date = "2026-01-13",
+  timeZone = "UTC",
+) {
   await page.goto("/");
   await page
     .getByText("Choisir les dates de création", { exact: true })
     .click();
-  await page.getByLabel("Comptes créés le", { exact: true }).fill("2026-01-13");
+  await page
+    .getByRole("combobox", { name: "Fuseau horaire de l’analyse", exact: true })
+    .selectOption(timeZone);
+  await page.getByLabel("Comptes créés le", { exact: true }).fill(date);
   await page
     .getByRole("button", { name: "Charger les nouveaux comptes" })
     .click();
@@ -140,6 +147,115 @@ async function importAccounts(page: Page) {
     page.getByRole("heading", { name: "Paramétrer", exact: true }),
   ).toBeVisible();
 }
+
+test("Paris registration and contribution days include the previous UTC evening and end at local midnight", async ({
+  page,
+}) => {
+  await mocks(page);
+  const accounts = [
+    ["BeforeMidnight", "2026-07-09T21:59:59Z"],
+    ["NewRegistered", "2026-07-09T22:00:00Z"],
+    ["NoEdits", "2026-07-10T21:59:59Z"],
+    ["AfterMidnight", "2026-07-10T22:00:00Z"],
+  ];
+  await page.route("**/api/new-accounts", async (route) => {
+    const body = route.request().postDataJSON();
+    expect(body).toMatchObject({
+      start: "2026-07-10",
+      end: "2026-07-10",
+      time_zone: "Europe/Paris",
+    });
+    await route.fulfill({
+      json: {
+        candidates:
+          body.action === "create"
+            ? accounts.map(([name, timestamp], i) => ({
+                name,
+                timestamp,
+                local_id: i + 1,
+                log_id: i + 1,
+              }))
+            : [],
+        cursor: null,
+        unavailable: 0,
+      },
+    });
+  });
+  await page.route("**/api/qualify", async (route) => {
+    const body = route.request().postDataJSON();
+    expect(body.usernames).toEqual(["NewRegistered", "NoEdits"]);
+    await route.fulfill({
+      json: body.usernames.map((username: string) => ({
+        username,
+        registration: accounts.find(([name]) => name === username)?.[1],
+        exists: true,
+        bot: false,
+        groups: [],
+      })),
+    });
+  });
+  await page.route("**/api/contributions", async (route) => {
+    const body = route.request().postDataJSON();
+    expect(body).toMatchObject({
+      start: "2026-07-09",
+      end: "2026-07-11",
+      usernames: ["NewRegistered"],
+    });
+    await route.fulfill({
+      json: {
+        contributions: ["2026-07-09T22:30:00Z", "2026-07-10T22:00:00Z"].map(
+          (timestamp, i) => ({
+            username: "NewRegistered",
+            project: body.project,
+            revision: i + 1,
+            timestamp,
+            namespace: 0,
+            title: "Public page",
+            tags: [],
+            automation: "normal",
+            provider: "mediawiki",
+          }),
+        ),
+        cursor: null,
+      },
+    });
+  });
+  await importAccounts(page, "2026-07-10", "Europe/Paris");
+  await page
+    .getByLabel("Contributions jusqu’au", { exact: true })
+    .fill("2026-07-10");
+  for (const label of [
+    "Wikipédia francophone",
+    "Wikipédia anglophone",
+    "Wikipédia germanophone",
+    "Wikidata",
+    "Wiktionnaire francophone",
+    "Wikisource francophone",
+  ])
+    await page.getByRole("checkbox", { name: label, exact: true }).uncheck();
+  await page
+    .getByRole("button", { name: "Lancer la collecte", exact: true })
+    .click();
+  await expect(
+    page.getByRole("heading", { name: "Bilan de l’observation" }),
+  ).toBeVisible();
+  await expect(
+    page.getByText(/Cela représente 1 modifications observées/),
+  ).toBeVisible();
+  await page
+    .getByText("Ouvrir le détail des contributions", { exact: true })
+    .click();
+  await expect(page.locator(".contribution-analysis time")).toHaveText(
+    "2026-07-10 00:30:00",
+  );
+  await page.locator(".contribution-calendar > summary").click();
+  await expect(
+    page.getByRole("button", {
+      name: "vendredi 10 juillet 2026 : 1 contribution",
+    }),
+  ).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
 
 test("complete registration flow, Commons only, zero edits, textual report and accessible results", async ({
   page,

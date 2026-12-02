@@ -152,6 +152,7 @@ export interface Session {
   new_accounts?: {
     start: string;
     end: string;
+    time_zone?: string;
     unavailable: number;
     excluded: number;
   };

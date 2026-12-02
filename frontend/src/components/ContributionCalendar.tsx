@@ -16,10 +16,10 @@ interface CalendarProps {
   complete: boolean;
   catalog: Project[];
   observedEnd: string;
+  timeZone: string;
+  individual?: boolean;
 }
-export function ContributionCalendar(
-  props: CalendarProps & { individual?: boolean },
-) {
+export function ContributionCalendar(props: CalendarProps) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   return (
@@ -28,7 +28,11 @@ export function ContributionCalendar(
       onToggle={(e) => setOpen(e.currentTarget.open)}
     >
       <summary>
-        {t(props.individual ? "calendar.individual" : "calendar.title")}
+        {props.individual ? (
+          t("calendar.individual")
+        ) : (
+          <h2>{t("calendar.title")}</h2>
+        )}
       </summary>
       {open && <CalendarBody {...props} />}
     </details>
@@ -42,9 +46,12 @@ function CalendarBody({
   complete,
   catalog,
   observedEnd,
+  timeZone,
+  individual,
 }: CalendarProps) {
   const { t, i18n } = useTranslation();
   const locale = i18n.resolvedLanguage ?? "fr";
+  const Subheading = individual ? "h4" : "h3";
   const [selectedYear, setYear] = useState(end.slice(0, 4)),
     [selected, setSelected] = useState(""),
     [page, setPage] = useState(0);
@@ -60,10 +67,10 @@ function CalendarBody({
       )
     : [];
   const year = years.includes(selectedYear) ? selectedYear : end.slice(0, 4);
-  const days = useMemo(() => activityDays(edits), [edits]);
+  const days = useMemo(() => activityDays(edits, timeZone), [edits, timeZone]);
   const weekdays = useMemo(
-    () => weekdayActivity(edits, start, observedEnd),
-    [edits, start, observedEnd],
+    () => weekdayActivity(edits, start, observedEnd, timeZone),
+    [edits, start, observedEnd, timeZone],
   );
   const peak = Math.max(0, ...[...days.values()].map((list) => list.length));
   const limits =
@@ -99,7 +106,7 @@ function CalendarBody({
   if (!valid) return <p>{t("fup.invalid")}</p>;
   return (
     <div className="calendar-content">
-      <p>{t("calendar.help", { start, end })}</p>
+      <p>{t("calendar.help", { start, end, timeZone })}</p>
       {!complete && <p className="notice">{t("calendar.partial")}</p>}
       {years.length > 1 && (
         <label>
@@ -149,13 +156,13 @@ function CalendarBody({
                 timeZone: "UTC",
               }).format(new Date(monthStart + "T00:00:00Z"))}
             >
-              <h4>
+              <Subheading className="calendar-month-heading">
                 {new Intl.DateTimeFormat(locale, {
                   month: "long",
                   year: "numeric",
                   timeZone: "UTC",
                 }).format(new Date(monthStart + "T00:00:00Z"))}
-              </h4>
+              </Subheading>
               <div className="calendar-grid">
                 {Array.from({ length: 7 }, (_, i) => (
                   <span
@@ -214,7 +221,7 @@ function CalendarBody({
           className="calendar-day-detail"
           aria-label={t("calendar.detail")}
         >
-          <h4>{fullDate(chosen)}</h4>
+          <Subheading>{fullDate(chosen)}</Subheading>
           <p>
             {t("calendar.daySummary", {
               count: dayEdits.length,
@@ -285,8 +292,8 @@ function CalendarBody({
           )}
         </section>
       )}
-      <h3>{t("calendar.weekTitle")}</h3>
-      <p className="hint">{t("calendar.weekHelp")}</p>
+      <Subheading>{t("calendar.weekTitle")}</Subheading>
+      <p className="hint">{t("calendar.weekHelp", { timeZone })}</p>
       <ol className="weekday-bars" aria-label={t("calendar.weekTitle")}>
         {weekdays.map((row) => (
           <li key={row.day}>

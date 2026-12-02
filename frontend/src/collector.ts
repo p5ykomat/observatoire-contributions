@@ -2,6 +2,7 @@ import { api, retry } from "./api";
 import { dateMs, DAY, signature } from "./analysis/cohorts";
 import { classify } from "./analysis/taxonomy";
 import { aggregate } from "./analysis/aggregation";
+import { contributionRequestDays } from "./analysis/timeZone";
 import i18n, { isMessage, translateMessage } from "./i18n";
 import {
   type Account,
@@ -459,6 +460,11 @@ export class Collector {
         this.emit();
         try {
           let cursor: string | null = null;
+          const interval = contributionRequestDays(
+            start,
+            task.end ?? p.reference,
+            this.session.new_accounts?.time_zone ?? "UTC",
+          );
           if (
             task.provider === "deleted" ||
             task.provider === "deleted_creations"
@@ -466,8 +472,7 @@ export class Collector {
             const body = {
               usernames: task.usernames,
               project: task.project,
-              start,
-              end: task.end ?? p.reference,
+              ...interval,
               cursor: task.cursor,
               interactive: true,
             };
@@ -518,8 +523,8 @@ export class Collector {
                     edit.deleted_page &&
                     edit.project === task.project &&
                     edit.username === task.usernames[0] &&
-                    dateMs(edit.timestamp) >= dateMs(start) &&
-                    dateMs(edit.timestamp) <= dateMs(task.end ?? p.reference)
+                    dateMs(edit.timestamp) >= dateMs(interval.start) &&
+                    dateMs(edit.timestamp) <= dateMs(interval.end)
                   )
                     edit.new_page = ids.has(edit.revision);
               }
@@ -530,8 +535,7 @@ export class Collector {
               {
                 usernames: task.usernames,
                 project: task.project,
-                start,
-                end: task.end ?? p.reference,
+                ...interval,
                 cursor: task.cursor,
                 interactive: true,
               },

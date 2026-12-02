@@ -63,6 +63,30 @@ async def test_page_keeps_cursor_and_uses_inclusive_utc_dates():
     assert result["cursor"] == "next"
 
 
+@pytest.mark.parametrize(
+    ("day", "first", "last"),
+    [
+        ("2026-07-10", "2026-07-09T21:59:00Z", "2026-07-10T22:00:59Z"),
+        ("2026-03-29", "2026-03-28T22:59:00Z", "2026-03-29T22:00:59Z"),
+        ("2026-10-25", "2026-10-24T21:59:00Z", "2026-10-25T23:00:59Z"),
+    ],
+)
+async def test_paris_day_queries_both_local_midnights(day, first, last):
+    transport = AsyncMock(spec=Transport)
+    transport.get.return_value = {"query": {"logevents": []}}
+    await NewAccountsProvider(transport).page(
+        RegistrationRequest(start=day, end=day, time_zone="Europe/Paris")
+    )
+    params = transport.get.call_args.args[1]
+    assert params["lestart"] == first
+    assert params["leend"] == last
+
+
+def test_rejects_unknown_registration_time_zone():
+    with pytest.raises(ValidationError, match="Fuseau horaire invalide"):
+        RegistrationRequest(start="2026-07-10", end="2026-07-10", time_zone="Europe/Unknown")
+
+
 @pytest.mark.parametrize("temporary", [True, False])
 async def test_temporary_accounts_are_excluded_even_while_active(temporary):
     transport = AsyncMock(spec=Transport)

@@ -14,6 +14,7 @@ import {
 import type { Session } from "./types";
 import type { RegistrationImport } from "./registrationImporter";
 import { cohortFilename, cohortRows } from "./cohortFiles";
+import { localDay, localDateTime } from "./analysis/timeZone";
 export function exportCohort(
   data: RegistrationImport | Session,
   format: "csv" | "txt" = "csv",
@@ -70,6 +71,7 @@ export function exportCSV(s: Session, summary = false) {
     event_end: s.params.end,
     analysis_start: r.start,
     analysis_end: r.end,
+    analysis_time_zone: r.timeZone,
     data_until: r.collectedUntil,
     wikipedia_activity: wikipediaActivity(r, s),
     wikipedia_page_status: creationStateSummary(r, s),
@@ -125,6 +127,13 @@ export function exportCSV(s: Session, summary = false) {
         complete: row.complete,
         observed_edits: row.edits.length,
         last_observed_edit: row.last,
+        ...(s.new_accounts
+          ? {
+              last_observed_edit_local: row.last
+                ? Object.values(localDateTime(row.last, r.timeZone)).join(" ")
+                : "",
+            }
+          : {}),
         projects: row.projects,
         providers: row.account.providers,
         technical_status: row.account.technical,
@@ -227,7 +236,11 @@ export function makePDF(s: Session, nominative = false) {
   paragraph(s.new_accounts ? registrationSummary(s) : t("fup.help"));
   paragraph(
     r.valid
-      ? t("fup.interval", { start: r.start!, end: r.end! })
+      ? t("fup.interval", {
+          start: r.start!,
+          end: r.end!,
+          timeZone: r.timeZone,
+        })
       : t("fup.invalid"),
   );
   for (const notice of resultNotices(s, r)) {
@@ -371,6 +384,8 @@ export function makePDF(s: Session, nominative = false) {
   page(t("methodology"));
   for (const text of i18n.t("methodText", { returnObjects: true }) as string[])
     paragraph(text);
+  if (s.new_accounts)
+    paragraph(t("newAccounts.analysisTimeZone", { timeZone: r.timeZone }));
   paragraph(t("fup.renameHelp"));
   if (nominative) {
     page(t("detail"));
@@ -380,7 +395,7 @@ export function makePDF(s: Session, nominative = false) {
         row.account.username,
         t("fup." + (!row.included ? "excluded" : row.outcome)),
         row.edits.length,
-        row.last?.slice(0, 10) ?? "",
+        row.last ? localDay(row.last, r.timeZone) : "",
       ]),
     );
   }

@@ -3,10 +3,12 @@ import { useTranslation } from "react-i18next";
 import { dateMs, DAY } from "../analysis/cohorts";
 import type { Account } from "../types";
 import { translateMessage } from "../i18n";
+import { localDay } from "../analysis/timeZone";
 
 export function QualificationTable({
   accounts,
   start,
+  timeZone,
   toggle,
   reason,
   disabled = false,
@@ -14,6 +16,7 @@ export function QualificationTable({
 }: {
   accounts: Account[];
   start: string;
+  timeZone?: string;
   toggle: (name: string) => void;
   reason: (name: string, value: string) => void;
   disabled?: boolean;
@@ -109,7 +112,11 @@ export function QualificationTable({
                 </div>
               </th>
               <td data-label={t("registration")}>
-                {a.registration?.slice(0, 10) ?? t("unknown")}
+                {a.registration
+                  ? timeZone
+                    ? localDay(a.registration, timeZone)
+                    : a.registration.slice(0, 10)
+                  : t("unknown")}
               </td>
               <td data-label={t("excludeQuestion")}>
                 <label className="check">

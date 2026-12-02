@@ -106,7 +106,7 @@
   border-radius: 5px;
   background: white;
 }
-.calendar-month h4 {
+.calendar-month-heading {
   margin: 0 0 16px;
   text-transform: capitalize;
   font-size: 17px;

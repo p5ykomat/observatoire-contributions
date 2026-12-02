@@ -2,13 +2,13 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
   CATEGORIES,
-  today,
   type FollowupQuestion,
   type Params,
   type Session,
 } from "../types";
 import { PRESET_PROJECTS } from "../registrationImporter";
 import { ProjectPicker } from "./ProjectPicker";
+import { todayIn } from "../analysis/timeZone";
 
 export function ObservationSettings({
   session,
@@ -23,6 +23,8 @@ export function ObservationSettings({
   const p = session.params,
     o = p.observation!,
     q = session.question!;
+  const timeZone = session.new_accounts?.time_zone ?? "UTC";
+  const currentDay = todayIn(timeZone);
   const [scope, setScope] = useState(
     p.scope === "all"
       ? "all"
@@ -45,6 +47,7 @@ export function ObservationSettings({
     <>
       <fieldset>
         <legend>{t("newAccounts.observation")}</legend>
+        <p>{t("newAccounts.analysisTimeZone", { timeZone })}</p>
         <p className="hint">{t("newAccounts.observationHelp")}</p>
         <div className="checks">
           {(["registration", "period"] as const).map((mode) => (
@@ -81,14 +84,14 @@ export function ObservationSettings({
             <input
               type="date"
               min={o.mode === "period" ? o.start : session.new_accounts!.end}
-              max={today()}
+              max={currentDay}
               value={o.end}
               onChange={(e) => updateObservation({ end: e.target.value })}
             />
           </label>
         </div>
         <p className="hint">{t("deleted.dateHelp")}</p>
-        <button onClick={() => updateObservation({ end: today() })}>
+        <button onClick={() => updateObservation({ end: currentDay })}>
           {t("fup.today")}
         </button>
       </fieldset>

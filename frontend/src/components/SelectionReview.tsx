@@ -3,18 +3,23 @@ import { useTranslation } from "react-i18next";
 import type { Account, Params } from "../types";
 import { creationWindow, dateMs } from "../analysis/cohorts";
 import { translateMessage } from "../i18n";
+import { localDay } from "../analysis/timeZone";
 
 export function SelectionReview({
   rows,
   params,
+  timeZone,
 }: {
   rows: { account: Account; included: boolean }[];
   params: Params;
+  timeZone?: string;
 }) {
   const { t } = useTranslation();
   const [page, setPage] = useState(0);
   const pages = Math.max(1, Math.ceil(rows.length / 25));
   const current = Math.min(page, pages - 1);
+  const registrationDay = (timestamp: string) =>
+    timeZone ? localDay(timestamp, timeZone) : timestamp.slice(0, 10);
   const reason = (account: Account) => {
     if (!account.included)
       return account.exclusion_reason
@@ -23,7 +28,7 @@ export function SelectionReview({
     if (!params.start) return t("selectionNeedsStart");
     if (!account.registration || account.exists !== true)
       return t("selectionNeedsVerification");
-    const created = dateMs(account.registration),
+    const created = dateMs(registrationDay(account.registration)),
       window = creationWindow(params);
     if (!window.start || !window.end || window.start > window.end)
       return t("invalidCreationRange");
@@ -51,7 +56,9 @@ export function SelectionReview({
               <tr key={account.username}>
                 <th scope="row">{account.username}</th>
                 <td data-label={t("registration")}>
-                  {account.registration?.slice(0, 10) ?? t("unknown")}
+                  {account.registration
+                    ? registrationDay(account.registration)
+                    : t("unknown")}
                 </td>
                 <td data-label={t("selectionDecision")}>
                   <strong>

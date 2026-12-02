@@ -8,12 +8,7 @@ import {
 import { exportCSV, exportJSON, exportPDF, exportCohort } from "../exports";
 import { resultNotices } from "../analysis/resultNotices";
 import { isMessage, translateMessage } from "../i18n";
-import {
-  CATEGORIES,
-  today,
-  type FollowupQuestion,
-  type Session,
-} from "../types";
+import { CATEGORIES, type FollowupQuestion, type Session } from "../types";
 import { contributionLinks } from "../analysis/contributionLinks";
 import { Chart } from "./Chart";
 import { ObservationSettings } from "./ObservationSettings";
@@ -25,6 +20,7 @@ import { ContributionCalendar } from "./ContributionCalendar";
 import { KeyFigures } from "./KeyFigures";
 import { observedContributions, projectActivity } from "../analysis/activity";
 import { wikipediaActivity } from "../analysis/articleTopics";
+import { localDay, todayIn } from "../analysis/timeZone";
 
 export function Results({
   session,
@@ -56,6 +52,7 @@ export function Results({
   const [sort, setSort] = useState("contributions_desc");
   const r = useMemo(() => analyzeFollowup(session), [session]);
   const q = r.question;
+  const currentDay = todayIn(r.timeZone);
   const contributions = useMemo(() => observedContributions(r), [r]);
   const wikipedia = useMemo(() => wikipediaActivity(r, session), [r, session]);
   const notices = resultNotices(session, r);
@@ -69,7 +66,7 @@ export function Results({
     r.n > 0 &&
     (!r.collection.current ||
       !r.scopeCovered ||
-      (r.collectedUntil ?? "") < (r.end! < today() ? r.end! : today()) ||
+      (r.collectedUntil ?? "") < (r.end! < currentDay ? r.end! : currentDay) ||
       r.collection.completed < r.n ||
       (needsArchives &&
         (!r.deleted.collected || r.deleted.incomplete.length > 0)));
@@ -217,7 +214,10 @@ export function Results({
           <h1>{session.params.title || t("app")}</h1>
           <p>
             {session.new_accounts ? (
-              t("newAccounts.cohortDates", session.new_accounts)
+              <>
+                {t("newAccounts.cohortDates", session.new_accounts)}{" "}
+                {t("newAccounts.analysisTimeZone", { timeZone: r.timeZone })}
+              </>
             ) : (
               <>
                 {session.params.start} → {session.params.end} · {t("reference")}{" "}
@@ -363,7 +363,11 @@ export function Results({
               </fieldset>
               <p className="query-period" role="status">
                 {r.valid
-                  ? t("fup.interval", { start: r.start!, end: r.end! })
+                  ? t("fup.interval", {
+                      start: r.start!,
+                      end: r.end!,
+                      timeZone: r.timeZone,
+                    })
                   : t("fup.invalid")}
               </p>
               <div className="settings-grid">
@@ -523,7 +527,13 @@ export function Results({
       ))}
       {needsCollection && (
         <div className="notice collection-action">
-          <p>{t("activity.collectPeriod", { start: r.start!, end: r.end! })}</p>
+          <p>
+            {t("activity.collectPeriod", {
+              start: r.start!,
+              end: r.end!,
+              timeZone: r.timeZone,
+            })}
+          </p>
           <button onClick={recollect}>{t("fup.recollect")}</button>
         </div>
       )}
@@ -752,7 +762,9 @@ export function Results({
                             {format(row.edits.length)}
                           </td>
                           <td data-label={t("last")}>
-                            {row.last?.slice(0, 10) ?? t("fup.noObserved")}
+                            {row.last
+                              ? localDay(row.last, r.timeZone)
+                              : t("fup.noObserved")}
                           </td>
                         </tr>
                         {detail === row.account.username && (
@@ -827,6 +839,7 @@ export function Results({
                                     start={r.start}
                                     end={r.end}
                                     observedEnd={r.observedEnd ?? r.start}
+                                    timeZone={r.timeZone}
                                     complete={row.complete}
                                     catalog={session.catalog}
                                     individual
@@ -843,7 +856,7 @@ export function Results({
                                         key={edit.project + ":" + edit.revision}
                                       >
                                         <time dateTime={edit.timestamp}>
-                                          {edit.timestamp.slice(0, 10)}
+                                          {localDay(edit.timestamp, r.timeZone)}
                                         </time>
                                         <span>
                                           {session.catalog.find(
@@ -903,6 +916,7 @@ export function Results({
             start={r.start}
             end={r.end}
             observedEnd={r.observedEnd ?? r.start}
+            timeZone={r.timeZone}
             complete={r.complete}
             catalog={session.catalog}
           />

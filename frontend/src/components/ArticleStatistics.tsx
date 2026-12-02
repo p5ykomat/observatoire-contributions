@@ -184,6 +184,7 @@ export function ArticleStatistics({
         {t("articleStats.period", {
           start: result.start,
           end: result.observedEnd,
+          timeZone: result.timeZone,
         })}
       </p>
       <p>{t("articleStats.total", { count: creations.length })}</p>

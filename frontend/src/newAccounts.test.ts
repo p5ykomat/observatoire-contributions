@@ -119,6 +119,34 @@ describe("registration observation", () => {
     ];
     expect(analyzeFollowup(s).totalEdits).toBe(1);
   });
+  it("keeps the original signup instant and the selected local day in restored JSON analyses", () => {
+    const s = session();
+    s.new_accounts = {
+      ...s.new_accounts!,
+      start: "2026-07-10",
+      end: "2026-07-10",
+      time_zone: "Europe/Paris",
+    };
+    s.params.start = s.params.end = s.params.reference = "2026-07-10";
+    s.params.observation = {
+      mode: "registration",
+      start: "2026-07-10",
+      end: "2026-07-10",
+    };
+    s.cohort[0].registration = s.cohort[0].signup!.timestamp =
+      "2026-07-09T22:10:00Z";
+    s.collection_signature = signature(s.params);
+    s.edits = [
+      edit(1, "frwiki", "2026-07-09T22:09:59Z"),
+      edit(2, "frwiki", "2026-07-09T22:10:00Z"),
+      edit(3, "frwiki", "2026-07-10T21:59:59Z"),
+      edit(4, "frwiki", "2026-07-10T22:00:00Z"),
+    ];
+    const result = analyzeFollowup(importArchive(JSON.stringify(s)));
+    expect(result.timeZone).toBe("Europe/Paris");
+    expect(result.start).toBe("2026-07-10");
+    expect(result.rows[0].edits.map((e) => e.revision)).toEqual([2, 3]);
+  });
   it("observes Commons only when every Wikipedia language and Wikidata are deselected", () => {
     const s = session();
     s.question!.projects = ["commonswiki"];

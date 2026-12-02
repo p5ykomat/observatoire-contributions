@@ -2,6 +2,7 @@ import { defaultQuestion, today, type Session, type Project } from "../types";
 import { dateMs, DAY, segment, selected } from "./cohorts";
 import { collectionBounds } from "./coverage";
 import { isMessage } from "../i18n";
+import { localDay, todayIn } from "./timeZone";
 
 export const wikipediaLanguage = (project: Project) =>
   project.domain.split(".")[0];
@@ -27,6 +28,7 @@ export function analyzeFollowup(s: Session) {
       s.question?.include_deleted_modifications !== false,
   };
   const observation = s.params.observation;
+  const timeZone = s.new_accounts?.time_zone ?? "UTC";
   const startMs = observation
     ? dateMs(
         observation.mode === "period"
@@ -95,7 +97,11 @@ export function analyzeFollowup(s: Session) {
       ? all
           .filter((edit) => {
             const project = catalog.get(edit.project);
-            const day = dateMs(edit.timestamp);
+            const day = dateMs(
+              timeZone === "UTC"
+                ? edit.timestamp
+                : localDay(edit.timestamp, timeZone),
+            );
             const afterSignup =
               !observation ||
               observation.mode !== "registration" ||
@@ -253,7 +259,8 @@ export function analyzeFollowup(s: Session) {
     valid,
     enabled,
     reached,
-    future: valid && deadline > dateMs(today()),
+    future: valid && deadline > dateMs(todayIn(timeZone)),
+    timeZone,
     scopeCovered,
     collection,
     start: valid ? new Date(startMs).toISOString().slice(0, 10) : null,

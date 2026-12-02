@@ -8,6 +8,7 @@ import {
   contributionURL,
 } from "../analysis/activity";
 import { wikipediaActivity } from "../analysis/articleTopics";
+import { localDateTime } from "../analysis/timeZone";
 
 export function ContributionAnalysis({
   session,
@@ -94,7 +95,9 @@ export function ContributionAnalysis({
         <summary>{t("activity.details")}</summary>
         {open && (
           <>
-            <p className="hint">{t("activity.detailHelp")}</p>
+            <p className="hint">
+              {t("activity.detailHelp", { timeZone: result.timeZone })}
+            </p>
             <table>
               <caption>{t("activity.details")}</caption>
               <thead>
@@ -109,6 +112,10 @@ export function ContributionAnalysis({
               <tbody>
                 {edits.slice(current * 50, current * 50 + 50).map((e) => {
                   const url = contributionURL(e, session.catalog);
+                  const { day, clock } = localDateTime(
+                    e.timestamp,
+                    result.timeZone,
+                  );
                   return (
                     <tr key={e.project + ":" + e.revision}>
                       <th scope="row">{e.username}</th>
@@ -126,11 +133,7 @@ export function ContributionAnalysis({
                       </td>
                       <td>
                         <time dateTime={e.timestamp}>
-                          {new Date(e.timestamp)
-                            .toISOString()
-                            .replace("T", " ")
-                            .slice(0, 19)}{" "}
-                          UTC
+                          {day} {clock}
                         </time>
                       </td>
                       <td>

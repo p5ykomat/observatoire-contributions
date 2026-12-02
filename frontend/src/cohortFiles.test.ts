@@ -65,4 +65,21 @@ describe("saved registration cohorts", () => {
       parseCohortCSV("username;project\nRegisteredAccount;frwiki"),
     ).toBeNull();
   });
+
+  it("restores a Paris cohort whose first account was created on the preceding UTC date", () => {
+    const saved = data();
+    saved.start = saved.end = "2026-01-02";
+    saved.time_zone = "Europe/Paris";
+    saved.accounts[0].registration = saved.accounts[0].signup!.timestamp =
+      "2026-01-01T23:30:00Z";
+    const rows = cohortRows(saved);
+    const result = parseCohortCSV(csvText(rows))!;
+    expect(result.time_zone).toBe("Europe/Paris");
+    expect(result.accounts[0].signup?.timestamp).toBe("2026-01-01T23:30:00Z");
+    rows[1].cohort_time_zone = "UTC";
+    expect(() => parseCohortCSV(csvText(rows))).toThrow();
+    const { cohort_time_zone, ...legacyRow } = rows[1];
+    expect(cohort_time_zone).toBe("UTC");
+    expect(parseCohortCSV(csvText([legacyRow]))?.time_zone).toBe("UTC");
+  });
 });

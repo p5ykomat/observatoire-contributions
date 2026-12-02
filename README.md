@@ -26,6 +26,8 @@ In **Configure**, confirm or correct the dates before collection. Supplied times
 
 ## New registrations on French Wikipedia
 
+Choose the time zone during import. **Europe/Paris** selects accounts created from local midnight to the next local midnight, including clock changes. The same zone defines contribution periods and the calendar. UTC is the default. Cohort CSV and analysis JSON exports preserve the zone. Older files without a zone use UTC.
+
 This import source loads a single registration day or an inclusive date range. It pages the public log actions `create`, `create2` and `byemail`, using the target account rather than the log actor. IPs, active and expired temporary accounts, and automatic attachments are excluded. Local IDs follow renamed accounts when available.
 
 The supported format starts on **18 April 2006**, the first full UTC day after `create` appeared on French Wikipedia. Older entries exist from September 2005 but are not supported. Later CentralAuth unification dates do not replace local signup dates. Earlier global registration dates reveal pre-existing accounts. Hidden entries and unavailable accounts are reported outside the analysable cohort.
@@ -50,7 +52,7 @@ A fixed **Wikipedia articles subsequently deleted** block at the start of result
 
 **Contribution breakdown** shows volumes, shares and distinct accounts by project. Contribution shares sum to approximately 100% after rounding. The initially collapsed contributor list shows contributing accounts with sortable headings. Individual details and statistical account lists link to public contribution histories.
 
-Global and individual **contribution calendars** open on demand, use UTC and display one year at a time, including leap years. Weekday statistics show volumes and shares of the total without an average selector. Missing data is distinguished from confirmed zero activity.
+Global and individual **contribution calendars** open on demand, use the analysis time zone and display one year at a time, including leap years. Weekday statistics show volumes and shares of the total without an average selector. Missing data is distinguished from confirmed zero activity.
 
 **Statistics** groups account activity and the status of created pages. Opening it triggers a separate public metadata check in batches. Totals are partitioned into accessible originals, deleted originals and unconfirmed states when present. Revision and page IDs follow renames and restorations. A different history root under the same title can confirm title reuse after deletion; this is a subset of deleted originals, not an additive category. An accessible page is not necessarily eligible for inclusion in Wikipedia. Status describes check time, not the end of the observation period, and can be refreshed. JSON preserves states and dates; CSV and PDF include available indicators.
 
@@ -58,7 +60,7 @@ The optional **Wikipedia article topics (beta)** subsection offers created or ed
 
 Wikimedia’s multilingual [`outlink-topic-model`](https://meta.wikimedia.org/wiki/Machine_learning_models/Production/Language_agnostic_link-based_article_topic), served by Lift Wing, uses current article links and a confidence threshold of 0.5. It does not describe a historical revision. Analyse starts a fresh classification; pausing preserves partial results and unavailable articles can be retried separately. Final counts distinguish classified, unclassified and unavailable articles. Intermediate checks are not mixed with retained articles. Topic-service failures do not block contribution counts or other statistics.
 
-The event workflow observes contributions from the day after the event ends through the selected deadline. This does not establish continuous activity, activity on the deadline or a causal effect of the event. The registration workflow observes from each account’s exact signup time or during an explicit interval. Dates use UTC. Methodology version: **1.0**.
+The event workflow observes contributions from the day after the event ends through the selected deadline. This does not establish continuous activity, activity on the deadline or a causal effect of the event. The registration workflow observes from each account’s exact signup time or during an explicit interval. Event days use UTC. Registration days use the time zone chosen during import. Methodology version: **1.0**.
 
 
 ## Enterprise and article topics

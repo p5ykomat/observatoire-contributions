@@ -418,6 +418,7 @@ export function WikipediaTopics({
                                 threshold: 0.5,
                                 period_start: result.start,
                                 period_end: result.observedEnd,
+                                analysis_time_zone: result.timeZone,
                                 observation_mode:
                                   session.params.observation?.mode ??
                                   "after_event",

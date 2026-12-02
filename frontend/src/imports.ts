@@ -2,6 +2,7 @@ import Papa from "papaparse";
 import { z } from "zod";
 import i18n from "./i18n";
 import { CATEGORIES, emptySession, type Account, type Session } from "./types";
+import { validTimeZone } from "./analysis/timeZone";
 export const MAX_IMPORT_BYTES = 50 * 1024 * 1024;
 export const normalize = (name: string) => {
   const n = name.normalize("NFC").replaceAll("_", " ").trim();
@@ -265,6 +266,7 @@ const schema = z.object({
     .object({
       start: day,
       end: day,
+      time_zone: z.string().max(100).refine(validTimeZone).optional(),
       unavailable: z.number().int().nonnegative(),
       excluded: z.number().int().nonnegative(),
     })

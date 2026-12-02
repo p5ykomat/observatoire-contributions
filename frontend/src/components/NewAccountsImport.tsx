@@ -6,7 +6,7 @@ import {
   registrationImport,
   type RegistrationImport,
 } from "../registrationImporter";
-import { today } from "../types";
+import { todayIn, validTimeZone } from "../analysis/timeZone";
 
 export function NewAccountsImport({
   onImport,
@@ -17,6 +17,12 @@ export function NewAccountsImport({
   const [mode, setMode] = useState("day");
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
+  const [timeZone, setTimeZone] = useState("UTC");
+  const browserZone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+  const zones = [...new Set(["UTC", "Europe/Paris", browserZone])].filter(
+    validTimeZone,
+  );
+  const currentDay = todayIn(timeZone);
   const [state, setState] = useState<RegistrationImport | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -29,15 +35,18 @@ export function NewAccountsImport({
       !last ||
       start > last ||
       start < EARLIEST_REGISTRATION ||
-      last > today()
+      last > currentDay
     ) {
       setError(t("newAccounts.invalidDates"));
       return;
     }
     const next =
-      state?.start === start && state.end === last && !state.complete
+      state?.start === start &&
+      state.end === last &&
+      state.time_zone === timeZone &&
+      !state.complete
         ? structuredClone(state)
-        : registrationImport(start, last);
+        : registrationImport(start, last, timeZone);
     controller.current = new AbortController();
     setBusy(true);
     setError("");
@@ -61,6 +70,22 @@ export function NewAccountsImport({
         <summary>{t("newAccounts.open")}</summary>
         <fieldset>
           <legend>{t("newAccounts.creationDates")}</legend>
+          <label>
+            {t("newAccounts.timeZone")}
+            <select
+              value={timeZone}
+              disabled={locked}
+              aria-describedby="registration-time-zone-help"
+              onChange={(e) => setTimeZone(e.target.value)}
+            >
+              {zones.map((zone) => (
+                <option key={zone}>{zone}</option>
+              ))}
+            </select>
+          </label>
+          <p className="hint" id="registration-time-zone-help">
+            {t("newAccounts.timeZoneHelp")}
+          </p>
           <div className="checks">
             {["day", "range"].map((value) => (
               <label className="check" key={value}>
@@ -85,7 +110,7 @@ export function NewAccountsImport({
               <input
                 type="date"
                 min={EARLIEST_REGISTRATION}
-                max={today()}
+                max={currentDay}
                 value={start}
                 disabled={locked}
                 onChange={(e) => setStart(e.target.value)}
@@ -97,7 +122,7 @@ export function NewAccountsImport({
                 <input
                   type="date"
                   min={start || EARLIEST_REGISTRATION}
-                  max={today()}
+                  max={currentDay}
                   value={end}
                   disabled={locked}
                   onChange={(e) => setEnd(e.target.value)}

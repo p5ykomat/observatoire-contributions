@@ -2,6 +2,7 @@
 
 from datetime import UTC, date, datetime, timedelta
 from typing import Literal
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from pydantic import BaseModel, Field, model_validator
 
@@ -17,12 +18,17 @@ ACTIONS = ("create", "create2", "byemail")
 class RegistrationRequest(BaseModel):
     start: date
     end: date
+    time_zone: str = Field(default="UTC", max_length=100)
     action: Literal["create", "create2", "byemail"] = "create"
     cursor: str | None = Field(default=None, max_length=1000)
 
     @model_validator(mode="after")
     def dates(self):
-        if self.start < EARLIEST or self.end < self.start or self.end > datetime.now(UTC).date():
+        try:
+            zone = ZoneInfo(self.time_zone)
+        except (ValueError, ZoneInfoNotFoundError):
+            raise ValueError("Fuseau horaire invalide") from None
+        if self.start < EARLIEST or self.end < self.start or self.end > datetime.now(zone).date():
             raise ValueError("Période de création invalide")
         return self
 
@@ -69,6 +75,11 @@ class NewAccountsProvider:
         self.transport = transport
 
     async def page(self, request: RegistrationRequest) -> dict:
+        zone = ZoneInfo(request.time_zone)
+        first = datetime.combine(request.start, datetime.min.time(), zone).astimezone(UTC)
+        last = datetime.combine(
+            request.end + timedelta(days=1), datetime.min.time(), zone
+        ).astimezone(UTC) - timedelta(seconds=1)
         params = {
             "action": "query",
             "format": "json",
@@ -77,17 +88,8 @@ class NewAccountsProvider:
             "leaction": "newusers/" + request.action,
             # Log writes may follow actual account creation by a few seconds.
             # Check local registration dates after this boundary padding.
-            "lestart": (
-                datetime.combine(request.start, datetime.min.time(), UTC) - timedelta(minutes=1)
-            )
-            .isoformat()
-            .replace("+00:00", "Z"),
-            "leend": (
-                datetime.combine(request.end, datetime.max.time().replace(microsecond=0), UTC)
-                + timedelta(minutes=1)
-            )
-            .isoformat()
-            .replace("+00:00", "Z"),
+            "lestart": (first - timedelta(minutes=1)).isoformat().replace("+00:00", "Z"),
+            "leend": (last + timedelta(minutes=1)).isoformat().replace("+00:00", "Z"),
             "ledir": "newer",
             "lelimit": 500,
             "leprop": "title|type|timestamp|details|ids",

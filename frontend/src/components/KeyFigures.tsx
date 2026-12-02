@@ -6,6 +6,7 @@ import { ArticleStatistics } from "./ArticleStatistics";
 import { WikipediaTopics } from "./WikipediaTopics";
 import { contributionsURL } from "../analysis/contributionLinks";
 import { activityDays, observedContributions } from "../analysis/activity";
+import { localDateTime } from "../analysis/timeZone";
 
 export function KeyFigures({
   session,
@@ -128,12 +129,15 @@ function Figures({
   const locale = i18n.resolvedLanguage ?? "fr";
   const facts = useMemo(() => {
     const edits = observedContributions(result),
-      days = activityDays(edits);
+      days = activityDays(edits, result.timeZone);
     const sorted = [...days.entries()].sort(
       (a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]),
     );
     const hours = Array<number>(24).fill(0);
-    for (const edit of edits) hours[new Date(edit.timestamp).getUTCHours()]++;
+    for (const edit of edits) {
+      const { clock } = localDateTime(edit.timestamp, result.timeZone);
+      if (clock) hours[Number(clock.slice(0, 2))]++;
+    }
     const maxHour = Math.max(...hours),
       hour = hours.indexOf(maxHour);
     const counts = result.included
@@ -169,7 +173,9 @@ function Figures({
     fmt(result.active ? (count / result.active) * 100 : 0);
   return (
     <div className="key-figures-content">
-      <p className="hint">{t("keyFigures.help")}</p>
+      <p className="hint">
+        {t("keyFigures.help", { timeZone: result.timeZone })}
+      </p>
       {!result.complete && <p className="notice">{t("activity.partial")}</p>}
       <ul className="facts-list">
         <li>{t("keyFigures.activeDays", { count: facts.activeDays })}</li>
@@ -194,6 +200,7 @@ function Figures({
             {t("keyFigures.hour", {
               start: String(facts.hour).padStart(2, "0"),
               end: String((facts.hour + 1) % 24).padStart(2, "0"),
+              timeZone: result.timeZone,
               count: facts.maxHour,
             })}
           </li>

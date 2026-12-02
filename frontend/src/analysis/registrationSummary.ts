@@ -33,6 +33,8 @@ export function registrationSummary(s: Session): string {
       edits: r.totalEdits,
       unknown: r.unknown,
     }) +
+    " " +
+    i18n.t("newAccounts.analysisTimeZone", { timeZone: r.timeZone }) +
     (projects ? " " + i18n.t("newAccounts.reportProjects", { projects }) : "")
   );
 }

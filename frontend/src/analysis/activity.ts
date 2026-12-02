@@ -2,6 +2,7 @@ import type { Edit, Session } from "../types";
 import type { FollowupResult } from "./followup";
 import { dateMs, DAY } from "./cohorts";
 import { contributionsURL } from "./contributionLinks";
+import { localDay } from "./timeZone";
 
 export function projectActivity(edits: Edit[], catalog: Session["catalog"]) {
   const grouped = new Map<
@@ -45,10 +46,10 @@ export function contributionURL(edit: Edit, catalog: Session["catalog"]) {
     : `https://${project.domain}/w/index.php?diff=${edit.revision}`;
 }
 
-export function activityDays(edits: Edit[]) {
+export function activityDays(edits: Edit[], timeZone = "UTC") {
   const days = new Map<string, Edit[]>();
   for (const edit of edits) {
-    const day = new Date(edit.timestamp).toISOString().slice(0, 10);
+    const day = localDay(edit.timestamp, timeZone);
     const list = days.get(day) ?? [];
     list.push(edit);
     days.set(day, list);
@@ -56,7 +57,12 @@ export function activityDays(edits: Edit[]) {
   return days;
 }
 
-export function weekdayActivity(edits: Edit[], start: string, end: string) {
+export function weekdayActivity(
+  edits: Edit[],
+  start: string,
+  end: string,
+  timeZone = "UTC",
+) {
   const rows = Array.from({ length: 7 }, (_, i) => ({
     day: i,
     days: 0,
@@ -70,9 +76,9 @@ export function weekdayActivity(edits: Edit[], start: string, end: string) {
   )
     rows[(new Date(day).getUTCDay() + 6) % 7].days++;
   for (const edit of edits) {
-    const day = new Date(edit.timestamp).toISOString().slice(0, 10);
+    const day = localDay(edit.timestamp, timeZone);
     if (day < start || day > end) continue;
-    const row = rows[(new Date(edit.timestamp).getUTCDay() + 6) % 7];
+    const row = rows[(new Date(dateMs(day)).getUTCDay() + 6) % 7];
     row.count++;
     row.names.add(edit.username);
   }

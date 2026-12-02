@@ -3,6 +3,7 @@ import { importNames, parseCSV } from "./imports";
 import type { RegistrationImport } from "./registrationImporter";
 import { registrationImport } from "./registrationImporter";
 import type { Session } from "./types";
+import { localDay, validTimeZone } from "./analysis/timeZone";
 
 const day = z
   .string()
@@ -20,6 +21,7 @@ const rowSchema = z.object({
   local_id: z.coerce.number().int().positive(),
   cohort_start: day,
   cohort_end: day,
+  cohort_time_zone: z.string().max(100).refine(validTimeZone).optional(),
   included: z.enum(["true", "false"]),
   exclusion_reason: z.string(),
   cohort_unavailable: z.coerce.number().int().nonnegative(),
@@ -57,6 +59,7 @@ export function cohortRows(data: RegistrationImport | Session) {
     local_id: a.signup!.local_id,
     cohort_start: source.start,
     cohort_end: source.end,
+    cohort_time_zone: source.time_zone ?? "UTC",
     included: a.included,
     exclusion_reason: a.exclusion_reason,
     cohort_unavailable: source.unavailable,
@@ -81,19 +84,25 @@ export function parseCohortCSV(text: string): RegistrationImport | null {
       ),
     );
   const first = parsed[0],
-    state = registrationImport(first.cohort_start, first.cohort_end);
+    state = registrationImport(
+      first.cohort_start,
+      first.cohort_end,
+      first.cohort_time_zone,
+    );
   const ids = new Set<number>(),
     names = new Set<string>();
   for (const row of parsed) {
     const name: unknown = JSON.parse(row.username_json);
     if (typeof name !== "string") throw new Error("cohort-file");
+    const created = localDay(row.registration, state.time_zone);
     if (
       row.cohort_start !== state.start ||
       row.cohort_end !== state.end ||
+      (row.cohort_time_zone ?? "UTC") !== state.time_zone ||
       row.cohort_unavailable !== first.cohort_unavailable ||
       state.start > state.end ||
-      row.registration.slice(0, 10) < state.start ||
-      row.registration.slice(0, 10) > state.end ||
+      created < state.start ||
+      created > state.end ||
       ids.has(row.local_id) ||
       names.has(name)
     )

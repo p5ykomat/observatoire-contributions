@@ -26,6 +26,8 @@ Dans **Paramétrer**, confirmez ou corrigez les dates avant la collecte. Les hor
 
 ## Nouveaux inscrits sur Wikipédia en français
 
+Choisissez le fuseau à l’import. **Europe/Paris** sélectionne les comptes créés de minuit au minuit suivant à Paris, avec les changements d’heure. Le même fuseau définit les périodes de contribution et le calendrier. UTC reste le choix par défaut. Les exports CSV de cohorte et JSON conservent le fuseau. Un ancien fichier sans fuseau est interprété en UTC.
+
 Cette source d’import charge les comptes créés un jour précis ou entre deux dates incluses. Le module utilise les actions `create`, `create2` et `byemail` du journal public. Les IP, les comptes temporaires (actifs ou expirés) et les rattachements automatiques sont exclus. Le compte créé est identifié à partir de la cible du journal, pas du compte qui a effectué la création. Les identifiants locaux permettent de retrouver les comptes renommés lorsqu’ils sont disponibles.
 
 Le format pris en charge commence le **18 avril 2006**, premier jour UTC complet après l’apparition de l’action `create` dans le journal de Wikipédia en français. Des entrées plus anciennes existent depuis septembre 2005, mais leur format n’est pas pris en charge. Les dates d’unification CentralAuth, parfois postérieures à l’inscription locale, ne remplacent pas la date du journal. Une date globale antérieure à l’inscription locale révèle un compte déjà existant. Les entrées masquées ou les comptes introuvables sont signalés et restent hors du groupe analysable.
@@ -52,7 +54,7 @@ Le compteur **Créations dans l’espace article** donne les créations identifi
 
 La **Répartition des contributions** indique les volumes et parts par projet et les comptes distincts. Les parts des contributions totalisent environ 100 % après arrondi. La liste des contributeurs est repliée au départ et affiche les comptes ayant contribué, avec tri par en-têtes. Leurs fiches et les listes statistiques donnent accès aux historiques publics de contributions.
 
-Le **Calendrier des contributions** se déplie à la demande, globalement ou par compte. Les journées utilisent UTC et une année s’affiche à la fois, années bissextiles comprises. Le bilan par jour de semaine présente les volumes et leur part du total, sans sélecteur de moyenne. Les données manquantes ne sont pas considérées comme une absence certaine d’activité.
+Le **Calendrier des contributions** se déplie à la demande, globalement ou par compte. Il utilise le fuseau de l’analyse et affiche une année à la fois, années bissextiles comprises. Le bilan par jour de semaine présente les volumes et leur part du total, sans sélecteur de moyenne. Les données manquantes ne sont pas considérées comme une absence certaine d’activité.
 
 **Statistiques** regroupe les chiffres d’activité et l’état des pages créées. À son ouverture, un contrôle public séparé du modèle vérifie les créations par lots. Le total se répartit entre pages accessibles, pages d’origine supprimées et états non confirmés, lorsqu’il y en a. Les identifiants de révision et de page suivent les renommages et restaurations. Un nouveau début d’historique sous le même titre peut confirmer une réutilisation après suppression : ce chiffre est un sous-ensemble des suppressions, pas une catégorie à additionner. Une page accessible n’est pas nécessairement admissible. L’état correspond au contrôle, pas à la fin de l’observation, et peut être actualisé. Le JSON conserve les états et leurs dates ; CSV et PDF reprennent les indicateurs disponibles.
 
@@ -60,7 +62,7 @@ La sous-section facultative **Thématiques des articles Wikipédia (bêta)** pro
 
 Le modèle multilingue de Wikimédia [`outlink-topic-model`](https://meta.wikimedia.org/wiki/Machine_learning_models/Production/Language_agnostic_link-based_article_topic), servi par Lift Wing, utilise les liens actuels des articles et un seuil de confiance de 0,5. Il ne décrit pas une version historique. « Analyser » permet un nouveau classement ; une pause conserve les résultats partiels et les articles indisponibles peuvent être réessayés séparément. Le bilan final distingue articles classés, sans thème reconnu et indisponibles. Les vérifications intermédiaires ne sont plus mélangées aux articles retenus. Une panne thématique ne bloque ni les contributions ni les autres statistiques.
 
-Le parcours événement demande combien de participants ont fait au moins une contribution du lendemain de la fin de l’événement jusqu’à l’échéance incluse. Cela ne prouve ni activité continue, ni présence le dernier jour, ni effet causal de l’événement. Le parcours des nouveaux inscrits observe depuis l’inscription individuelle, heure comprise, ou sur une plage explicite. Les dates sont en UTC. Version méthodologique : **1.0**.
+Le parcours événement demande combien de participants ont fait au moins une contribution du lendemain de la fin de l’événement jusqu’à l’échéance incluse. Cela ne prouve ni activité continue, ni présence le dernier jour, ni effet causal de l’événement. Le parcours des nouveaux inscrits observe depuis l’inscription individuelle, heure comprise, ou sur une plage explicite. Les journées sont définies en UTC pour les événements et selon le fuseau choisi à l’import pour les nouveaux inscrits. Version méthodologique : **1.0**.
 
 
 ## Enterprise et classement thématique

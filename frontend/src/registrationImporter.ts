@@ -1,5 +1,6 @@
 import { api, retry } from "./api";
 import type { Account } from "./types";
+import { localDay } from "./analysis/timeZone";
 
 export const EARLIEST_REGISTRATION = "2006-04-18";
 export const PRESET_PROJECTS = [
@@ -20,6 +21,7 @@ export interface Candidate {
 export interface RegistrationImport {
   start: string;
   end: string;
+  time_zone: string;
   action: number;
   cursor: string | null;
   pending: Candidate[];
@@ -32,10 +34,12 @@ export interface RegistrationImport {
 export function registrationImport(
   start: string,
   end: string,
+  time_zone = "UTC",
 ): RegistrationImport {
   return {
     start,
     end,
+    time_zone,
     action: 0,
     cursor: null,
     pending: [],
@@ -69,6 +73,7 @@ export async function loadRegistrations(
       }>("new-accounts", {
         start: state.start,
         end: state.end,
+        ...(state.time_zone !== "UTC" ? { time_zone: state.time_zone } : {}),
         action: actions[state.action],
         cursor: state.cursor,
       });
@@ -92,8 +97,8 @@ export async function loadRegistrations(
       }>("new-accounts/verify", { candidates: batch });
       const seen = new Set(state.accounts.map((a) => a.signup?.local_id));
       for (const remote of verified.accounts) {
-        const created = remote.registration!.slice(0, 10);
-        if (created < state.start || created > state.end) continue;
+        const created = localDay(remote.registration!, state.time_zone);
+        if (!created || created < state.start || created > state.end) continue;
         if (seen.has(remote.signup!.local_id)) continue;
         seen.add(remote.signup!.local_id);
         state.accounts.push({
