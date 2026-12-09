@@ -44,6 +44,10 @@ Le bilan textuel, les graphiques et les exports utilisent les mêmes critères. 
 
 Le chargement suit toutes les pages du journal, puis vérifie les comptes par lots de 50. Il peut être mis en pause et repris dans la même page. Les listes sont exportables en CSV et TXT, avec la date ou la plage dans le nom du fichier. Le CSV conserve aussi les dates d’inscription, les identifiants locaux et les exclusions. Il se réimporte depuis le champ de fichier de l’import principal, sans relire le journal ; les identifiants servent à rechercher les pseudos actuels. Le TXT conserve seulement les pseudos et la période dans son nom. L’analyse JSON conserve ensuite les dates de création, les critères d’observation et la progression de collecte. Le navigateur doit rester ouvert pendant les appels. Les cohortes mensuelles et les observations anciennes peuvent prendre longtemps ; aucune page n’est ignorée pour accélérer la collecte.
 
+## Observatoire de la rétention
+
+L’Observatoire mesure la part des nouveaux comptes qui reviennent contribuer dans une fenêtre donnée. Il permet de comparer jusqu’à 12 mois d’inscription choisis séparément et d’exporter les taux agrégés. Le premier jour commence à minuit et le dernier jour est inclus, dans le fuseau choisi. Le calcul se poursuit sur Toolforge après la fermeture du navigateur. [Méthode et installation](OBSERVATOIRE.md)
+
 ## Comprendre les résultats
 
 Les résultats sont conçus pour une utilisation sur ordinateur. Le bilan distingue comptes et contributions : un compte figure une seule fois dans le total, même s’il contribue sur plusieurs projets. Les filtres recalculent les résultats avec les données collectées ; une collecte complémentaire est proposée seulement pour les données manquantes de la sélection.

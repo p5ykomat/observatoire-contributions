@@ -661,6 +661,9 @@ export default function App() {
           <span>{t("app")}</span>
         </a>
         <div className="header-actions">
+          <a href="/observatoire">
+            {i18n.resolvedLanguage === "en" ? "Retention observatory" : "Observatoire de la rétention"}
+          </a>
           <label className="language-picker">
             {t("language")}
             <select

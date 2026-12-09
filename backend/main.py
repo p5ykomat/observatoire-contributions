@@ -8,6 +8,7 @@ from fastapi.staticfiles import StaticFiles
 
 from backend.analysis.taxonomy import RULES
 from backend.models import BatchRequest, DashboardRequest, GlobalRequest, PageRequest
+from backend.observatory.routes import router as observatory_router
 from backend.providers.article_status import ArticleStatusProvider, ArticleStatusRequest
 from backend.providers.article_topics import ArticleRequest, ArticleTopicsProvider
 from backend.providers.catalog import CatalogProvider
@@ -37,6 +38,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="Rétention Wikimédia", version="1.0.0", lifespan=lifespan)
+app.include_router(observatory_router)
 
 
 @app.middleware("http")
@@ -193,6 +195,15 @@ async def deleted_creations(body: PageRequest, request: Request):
 @app.post("/api/global-contributions")
 async def global_contributions(body: GlobalRequest, request: Request):
     return await XToolsGlobalContributionsProvider(providers(request)[0]).page(body)
+
+
+OBSERVATORY_STATIC = Path(__file__).parent / "observatory" / "static"
+app.mount("/observatory-assets", StaticFiles(directory=OBSERVATORY_STATIC), name="observatory-assets")
+
+
+@app.get("/observatoire", include_in_schema=False)
+async def observatory_page():
+    return FileResponse(OBSERVATORY_STATIC / "index.html")
 
 
 DIST = Path(__file__).parents[1] / "frontend/dist"
