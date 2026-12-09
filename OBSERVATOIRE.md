@@ -1,45 +1,41 @@
 # Observatoire de la rétention Wikimédia
 
-La page `/observatoire` mesure le taux de retour des cohortes de nouveaux comptes. Elle propose une cohorte unique, des mois successifs ou jusqu’à 12 mois choisis séparément. Le service calcule et exporte des agrégats. Les connexions SQL utilisent le compte de l’outil Toolforge en lecture seule. Vérifiez la disponibilité réelle des vues et les performances sur Toolforge avant de diffuser des statistiques.
+La page `/observatoire` mesure le taux de retour des nouveaux comptes. Elle compare une cohorte unique, des mois successifs ou jusqu’à 12 mois choisis. Le calcul utilise les répliques publiques en lecture seule de Toolforge et exporte des résultats agrégés.
 
 ## Déploiement recommandé sur Toolforge
 
-1. Utilisez la branche du dépôt contenant `/observatoire`. Synchronisez-la avec le dépôt GitLab utilisé par Toolforge.
-2. Connectez-vous par SSH à `login.toolforge.org`, puis `become wikimedia-retention`. Vérifiez la présence de `replica.my.cnf` dans le répertoire du compte de l'outil (`test -r "$HOME/replica.my.cnf" && echo OK`). **Ne copiez jamais son contenu dans Git.**
-3. Construisez votre image à partir de la branche avec la commande de build habituelle de votre outil. Par exemple, `toolforge build start URL_DU_DEPOT --ref observatoire` (vérifier le nom de l'image avec `toolforge jobs images` et la syntaxe locale avec `toolforge build start --help`). Attendez que `toolforge build list` indique le succès.
-4. Testez le schéma avec un job ponctuel, sans collecter de comptes. Remplacez `IMAGE` par le nom exact obtenu avec `toolforge jobs images` (p. ex. `tool-wikimedia-retention/tool-wikimedia-retention:latest` si c'est réellement votre image) :
+1. Synchronisez la branche `main` avec le dépôt GitLab, puis connectez-vous à `login.toolforge.org` et exécutez `become wikimedia-retention`. Vérifiez que le fichier `replica.my.cnf` de l’outil est lisible avec `test -r "$HOME/replica.my.cnf" && echo OK`. Gardez ses identifiants hors du dépôt.
+2. Construisez l’image depuis GitLab avec `toolforge build start URL_DU_DEPOT --ref main`. Une fois le build réussi, relevez le nom de l’image avec `toolforge jobs images`.
+3. Remplacez `IMAGE` par ce nom et testez l’accès aux vues SQL avant de redémarrer le service.
 
 ```sh
 toolforge jobs run observatory-check --image IMAGE --mount=all --command observatory-diagnostic --wait
 ```
 
-Consultez les logs si nécessaire (`toolforge jobs logs observatory-check`). Si une vue/colonne est indisponible, corrigez le moteur avant de publier ; aucune tentative d'accès à une table privée. Pour tester un autre wiki : `--command 'observatory-diagnostic --wiki enwiki'`.
+En cas d’échec, consultez `toolforge jobs logs observatory-check`. Pour vérifier un autre wiki, utilisez `--command 'observatory-diagnostic --wiki enwiki'`.
 
-5. Le webservice et le worker doivent **tous deux** monter le stockage partagé. Le `service.template` fourni passe donc de `mount: none` à `mount: all`. Si le template de votre outil est dans `$HOME`, appliquez-y également ce changement et conservez les autres réglages (image, ressources, etc.). Redémarrez votre webservice avec le nouveau build et `--mount=all` ; si vous devez arrêter l'ancien service, faites-le seulement après succès du diagnostic. Exemple pour un webservice buildservice classique :
+4. Après le diagnostic, passez le service web à `mount: all`. Appliquez aussi ce réglage au `service.template` dans `$HOME` s’il existe, en conservant ses autres paramètres.
 
 ```sh
 toolforge webservice stop
 toolforge webservice buildservice start --mount=all
 ```
 
-6. Démarrez **un seul** worker continu, avec la même image :
+5. Démarrez un seul processus de calcul continu avec la même image.
 
 ```sh
 toolforge jobs run observatory-worker --image IMAGE --mount=all --continuous --mem 1Gi --command observatory-worker
 ```
 
-La commande `observatory-worker` est définie dans le `Procfile`, comme `observatory-diagnostic`. Le worker et le web utilisent `TOOL_DATA_DIR` (si défini), sinon `/data/project/wikimedia-retention` s'il existe, sinon `$HOME`. Ils doivent résoudre le même répertoire `retention-observatory/`. On peut forcer `OBSERVATORY_DIR` et `OBSERVATORY_REPLICA_CNF` à l'aide des variables d'environnement Toolforge, identiques dans les deux services. Le dossier est créé avec le mode 0700, les résultats avec 0600. Aucun fichier de données utilisateur n'est inclus dans l'archive. Le stockage NFS ne contient que des paramètres, états, agrégats et verrous ; aucune base SQLite concurrente sur NFS.
+Le service web et le processus de calcul utilisent le même dossier partagé `retention-observatory/`. Il se trouve sous `TOOL_DATA_DIR`, sous `/data/project/wikimedia-retention` si ce dossier existe, ou sous `$HOME`. Les variables `OBSERVATORY_DIR` et `OBSERVATORY_REPLICA_CNF` permettent de définir les chemins explicitement.
 
-7. Ouvrez `/observatoire`. Si le moteur est hors ligne, vérifiez `toolforge jobs list`, les logs, le montage NFS et la cohérence des chemins. Le statut signale un worker actif, pas une garantie de disponibilité de tous les wikis. En cas de redéploiement du worker, une étude en cours sera signalée « interrompue » et devra être relancée ; le navigateur peut en revanche être fermé normalement.
+6. Ouvrez `/observatoire`. Si le moteur est hors ligne, vérifiez le job, ses logs et le montage partagé. Une étude en cours doit être relancée si le moteur redémarre.
 
 **Retour arrière :** arrêter le job `toolforge jobs delete observatory-worker`, revenir au build antérieur et à son template (`mount: none` si c'était la configuration précédente), puis redémarrer le webservice. Les résultats agrégés existants ne sont pas supprimés automatiquement lors du retour arrière.
 
 ## Protocole avant publication
 
-- Une journée ancienne de frwiki, J+30 à J+60, sans suppressions ; comparer aux résultats du script local à définition identique (dates Europe/Paris, bots, `create`, bornes UTC exactes). Comparer les effectifs et le taux, pas seulement le taux.
-- Répéter avec les archives publiques. Vérifier la différence de numérateur et l'absence de doublons. Les sources live et les anciens dumps ne sont pas strictement comparables.
-- Une journée sur deux projets, puis tous projets. Vérifier les rattachements, la couverture et les sources en échec.
-- Ensuite seulement un mois, puis une comparaison de plusieurs mois. Contrôler les durées, les plans d'exécution et le retard des répliques ; si nécessaire réduire les lots ou le périmètre. Aucun objectif de durée n'est garanti.
+Comparez une journée ancienne de Wikipédia en français avec le script local. Utilisez les mêmes jours civils, le même fuseau, les mêmes règles d’inscription et d’exclusion des bots. Commencez par les révisions visibles et comparez les effectifs, le taux et la durée. Vérifiez ensuite les révisions supprimées attribuables et la couverture de plusieurs projets avant d’élargir aux cohortes mensuelles.
 
 ## Méthodologie `sql-cohort-1.1`
 
@@ -58,6 +54,6 @@ Une seule étude active pour l’ensemble du service et 12 nouvelles études par
 
 ## Validation locale
 
-`python -m pip install -r requirements-dev.txt`, puis `python -m pytest -q`. Les tests SQL sont simulés ; le diagnostic sur le vrai Toolforge est indispensable. Le navigateur peut être testé localement avec `uvicorn backend.main:app` et le Vite proxy existant. L'observatoire reste hors ligne en l'absence de worker ; aucune donnée fictive n'est affichée par défaut. L'ancien parcours React est inchangé sauf le lien de navigation. La nouvelle page est actuellement en français ; l'ancien parcours conserve sa traduction.
+Installez les dépendances avec `python -m pip install -r requirements-dev.txt`, puis lancez `python -m pytest -q`. Les tests utilisent des répliques simulées. Le diagnostic Toolforge vérifie l’accès aux vues réelles.
 
 Références : [Wiki Replicas](https://wikitech.wikimedia.org/wiki/Help:Wiki_Replicas), [vues indexées](https://wikitech.wikimedia.org/wiki/Help:Wiki_Replicas/Queries), [redaction](https://wikitech.wikimedia.org/wiki/Wiki_Replica_redaction), [Toolforge Jobs](https://wikitech.wikimedia.org/wiki/Help:Toolforge/Running_jobs), [Build Service](https://wikitech.wikimedia.org/wiki/Help:Toolforge/Build_service).

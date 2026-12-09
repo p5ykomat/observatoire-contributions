@@ -69,14 +69,6 @@ Le modèle multilingue de Wikimédia [`outlink-topic-model`](https://meta.wikime
 Le parcours événement demande combien de participants ont fait au moins une contribution du lendemain de la fin de l’événement jusqu’à l’échéance incluse. Cela ne prouve ni activité continue, ni présence le dernier jour, ni effet causal de l’événement. Le parcours des nouveaux inscrits observe depuis l’inscription individuelle, heure comprise, ou sur une plage explicite. Les journées sont définies en UTC pour les événements et selon le fuseau choisi à l’import pour les nouveaux inscrits. Version méthodologique : **1.0**.
 
 
-## Enterprise et classement thématique
-
-La [documentation officielle](https://meta.wikimedia.org/wiki/Wikimedia_Enterprise/Access) permet les appels à Enterprise sans compte ni en-tête d’autorisation depuis les serveurs Toolforge, Cloud VPS ou PAWS. Cela ne s’applique pas automatiquement au navigateur, à un ordinateur local ou à Vercel. L’accès depuis Toolforge reste à vérifier sur le déploiement réel.
-
-Le [schéma Enterprise](https://enterprise.wikimedia.com/docs/data-dictionary/) apporte du contenu structuré, des catégories éditoriales, des métadonnées et des signaux sur les révisions. Les catégories ne sont pas les 64 thèmes du modèle `outlink-topic-model`. Aucun champ équivalent n’a été trouvé dans le schéma consulté. Enterprise n’est donc pas utilisé comme remplacement automatique de Lift Wing et ne remplace pas la recherche historique des contributions par compte. Une panne du classement thématique laisse les comptes, les totaux de contributions, les filtres et les exports de rétention utilisables.
-
-Questions préparées pour la Fondation, sans envoi automatique : existe-t-il un classement thématique Enterprise comparable à `outlink-topic-model` ? Quels modèle, version, taxonomie et langues utilise-t-il, notamment pour les articles récents ? Quels débits et règles de cache s’appliquent à l’accès sans authentification depuis Toolforge ? Les catégories seraient utiles pour un enrichissement facultatif, mais leur regroupement en grandes thématiques demanderait une méthode distincte et évaluée.
-
 ## Sources et limites
 
 - [CentralAuth](https://www.mediawiki.org/wiki/Extension:CentralAuth/API) : informations sur les comptes globaux et leurs comptes locaux rattachés.
@@ -90,9 +82,10 @@ Les imports manuels ordinaires acceptent jusqu’à 1 000 comptes. Les TXT de co
 
 ## Confidentialité
 
-L’application ne demande aucun compte et n’utilise ni analytics ni cookies applicatifs. Seul le choix de langue est conservé localement. Les données d’analyse restent en mémoire de session, sauf export volontaire. Fermer ou recharger la page fait perdre les données non sauvegardées.
+L’application ne demande aucun compte et n’utilise ni outil de mesure d’audience ni cookies applicatifs.
 
-Le serveur ne conserve pas les cohortes de participants. Son cache partagé contient uniquement les informations publiques sur les projets et les espaces de noms. Les fournisseurs d’API publiques reçoivent les pseudos nécessaires aux recherches. L’infrastructure Toolforge applique ses propres règles de journalisation et de conservation.
+- **Analyse détaillée.** Le navigateur enregistre la langue et garde l’analyse en mémoire jusqu’à la fermeture ou au rechargement de la page. Les exports permettent de sauvegarder les résultats. Le serveur ne stocke pas les listes de participants. Les API publiques reçoivent les pseudonymes nécessaires aux recherches.
+- **Observatoire.** Le navigateur garde les références des études récentes. Le serveur conserve les paramètres, l’état et les résultats agrégés, sans liste de comptes. Les études terminées peuvent être purgées après 30 jours lors d’une nouvelle soumission ou d’un redémarrage du moteur. Toute personne disposant du lien peut consulter le résultat agrégé.
 
 ## Maintenance et vérification
 

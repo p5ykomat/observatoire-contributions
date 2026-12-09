@@ -42,6 +42,10 @@ Text reports, charts and exports use the same criteria. Accounts with zero edits
 
 Every log page is followed and accounts are verified in batches of 50. Pause and resume work in the current page. Lists can be exported as CSV or TXT, with the registration date or range in the filename. CSV preserves individual signup dates, local IDs and exclusions. It imports through the main file input without rereading the log; IDs resolve current usernames. TXT preserves usernames and the range in its filename. Analysis JSON then preserves registration provenance, observation criteria and collection progress. The browser must stay open during requests. Monthly cohorts and historical observations may take substantial time; pages are not skipped to speed collection up.
 
+## Retention observatory
+
+The observatory measures the share of new accounts that return to edit within a selected window. It compares up to 12 chosen registration months, including non-consecutive months. The first day starts at midnight and the final day is included in full, in the chosen time zone. Toolforge runs the study after you close the browser. [Methodology and deployment guide (French)](OBSERVATOIRE.md)
+
 ## Understanding the results
 
 Results are designed for desktop use. Accounts and contributions are separate units: an account counts once overall even across multiple projects. Filters recalculate from collected data. Additional collection is offered only for missing data in the selection.
@@ -63,14 +67,6 @@ Wikimedia’s multilingual [`outlink-topic-model`](https://meta.wikimedia.org/wi
 The event workflow observes contributions from the day after the event ends through the selected deadline. This does not establish continuous activity, activity on the deadline or a causal effect of the event. The registration workflow observes from each account’s exact signup time or during an explicit interval. Event days use UTC. Registration days use the time zone chosen during import. Methodology version: **1.0**.
 
 
-## Enterprise and article topics
-
-The [official access policy](https://meta.wikimedia.org/wiki/Wikimedia_Enterprise/Access) allows Enterprise calls without an account or authorization header from Toolforge, Cloud VPS and PAWS servers. This does not automatically apply to browsers, local computers or Vercel. Access from Toolforge still needs verification on the actual deployment.
-
-The [Enterprise schema](https://enterprise.wikimedia.com/docs/data-dictionary/) provides structured content, editorial categories, metadata and revision signals. Categories are not the 64 labels of `outlink-topic-model`; no equivalent field was found in the consulted schema. Enterprise therefore does not automatically replace Lift Wing or historical contribution lookup per account. A topic-service failure leaves account counts, contribution totals, filters and retention exports usable.
-
-Questions prepared for the Foundation, without automatically sending them: is there an Enterprise topic classifier comparable to `outlink-topic-model`? Which model, version, taxonomy and languages does it use, including for recent articles? Which rate and caching rules apply to unauthenticated Toolforge access? Categories could provide optional enrichment, but grouping them into broad topics would require a separate evaluated method.
-
 ## Sources and limits
 
 - [CentralAuth](https://www.mediawiki.org/wiki/Extension:CentralAuth/API): global account information and attached local accounts.
@@ -84,9 +80,10 @@ Ordinary manual imports support up to 1,000 accounts. Cohort TXT files named by 
 
 ## Privacy
 
-The application requires no user account and uses no analytics or application cookies. Only the language preference is saved locally. Analysis data stays in session memory unless you explicitly export it. Reloading or closing the page loses unsaved analysis data.
+The application requires no user account and uses no analytics or application cookies.
 
-The backend does not persist participant cohorts. Its shared cache contains only public project and namespace information. Public API providers receive the usernames needed for queries. Toolforge infrastructure has its own logging and retention policies.
+- **Detailed analysis.** The browser saves the language preference and keeps the analysis in memory until you close or reload the page. Exports let you save your results. The server does not store participant lists. Public APIs receive the usernames needed for queries.
+- **Observatory.** The browser stores references to recent studies. The server keeps study settings, status and aggregate results, with no account lists. Finished studies are eligible for cleanup after 30 days when a study is submitted or the worker restarts. Anyone with the link can see the aggregate result.
 
 ## Maintenance and verification
 
