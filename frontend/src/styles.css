@@ -1061,6 +1061,7 @@ footer {
   header {
     padding: 18px;
     align-items: flex-start;
+    flex-wrap: wrap;
   }
   .brand {
     font-size: 17px;
