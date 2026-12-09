@@ -64,7 +64,7 @@ export function NewAccountsImport({
       className="panel new-accounts-import"
       aria-labelledby="new-accounts-title"
     >
-      <h2 id="new-accounts-title">{t("newAccounts.title")}</h2>
+      <h3 id="new-accounts-title">{t("newAccounts.title")}</h3>
       <p>{t("newAccounts.intro")}</p>
       <details>
         <summary>{t("newAccounts.open")}</summary>

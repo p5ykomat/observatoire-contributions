@@ -661,9 +661,7 @@ export default function App() {
           <span>{t("app")}</span>
         </a>
         <div className="header-actions">
-          <a href="/observatoire">
-            {i18n.resolvedLanguage === "en" ? "Retention observatory" : "Observatoire de la rétention"}
-          </a>
+          {s.stage !== 0 && <a href="/observatoire">{t("home.observatory")}</a>}
           <label className="language-picker">
             {t("language")}
             <select
@@ -750,146 +748,174 @@ export default function App() {
             <section className="hero">
               <h1>{t("introText")}</h1>
             </section>
-            <div className="import-grid">
-              <section className="panel">
-                <h2>{t("steps.0")}</h2>
-                <label>
-                  {t("names")}
-                  <textarea
-                    rows={9}
-                    value={names}
-                    onChange={(e) => setNames(e.target.value)}
-                    placeholder={t("exampleNames")}
-                  />
-                </label>
-                <button className="primary" onClick={() => importText(names)}>
-                  {t("import")}
-                </button>
-                <FileInput
-                  label={t("file")}
-                  accept=".txt,.csv"
-                  onSelect={(file) => void perform(() => loadFile(file))}
-                />
-                <p className="hint">{t("newAccounts.fileLimit")}</p>
+            <div className="home-paths">
+              <section className="home-path home-path--cohort">
+                <h2>{t("home.cohortTitle")}</h2>
+                <p>{t("home.cohortDescription")}</p>
+                <p className="home-path-source-list">
+                  <strong>{t("home.sourcesLabel")}</strong>
+                  {t("home.cohortSourceList")}
+                </p>
+                <a className="home-path-action" href="#importer-cohorte">
+                  {t("home.cohortAction")}
+                </a>
               </section>
-              <section className="panel">
-                <h2>Programs & Events Dashboard</h2>
-                <label>
-                  {t("dashboard")}
-                  <input
-                    type="url"
-                    value={url}
-                    onChange={(e) => setUrl(e.target.value)}
-                    placeholder="https://outreachdashboard.wmflabs.org/courses/Organisation/Programme"
-                  />
-                </label>
-                <button disabled={busy} onClick={() => void perform(dashboard)}>
-                  {t("importDashboard")}
-                </button>
-              </section>
-              <EventRegistrationImport onImport={importEventRegistration} />
-              <NewAccountsImport onImport={importRegistrations} />
-              <section className="panel">
-                <h2>{t("archive")}</h2>
-                <FileInput
-                  label={t("archive")}
-                  accept=".json"
-                  onSelect={(file) =>
-                    void perform(async () => {
-                      const current = generation.current;
-                      const imported = importArchive(await readFile(file));
-                      if (current !== generation.current) return;
-                      imported.params.selection =
-                        imported.params.creation_restriction ||
-                        imported.params.selection === "new"
-                          ? "new"
-                          : "all";
-                      imported.params.creation_restriction = false;
-                      collector.current?.stop();
-                      setProvidedDates(
-                        imported.event_registration
-                          ? {
-                              start: imported.event_registration.start,
-                              end: imported.event_registration.end,
-                            }
-                          : null,
-                      );
-                      customScopeInitialized.current =
-                        imported.params.scope === "custom";
-                      setDateChoice(
-                        imported.event_registration?.dates_confirmed
-                          ? "custom"
-                          : "",
-                      );
-                      setPendingExclusions({});
-                      setExclusions("");
-                      setS(imported);
-                      setNotice(t("saved"));
-                    })
-                  }
-                />
+              <section className="home-path">
+                <h2>{t("home.retentionTitle")}</h2>
+                <p>{t("home.retentionDescription")}</p>
+                <a className="home-path-action" href="/observatoire">
+                  {t("home.retentionAction")}
+                </a>
               </section>
             </div>
-            {csv.length > 0 && (
-              <section className="panel">
-                <h2>{t("preview")}</h2>
-                <label className="check">
-                  <input
-                    type="checkbox"
-                    checked={csvHeader}
-                    onChange={(e) => setCsvHeader(e.target.checked)}
+            <section
+              className="cohort-sources"
+              id="importer-cohorte"
+              aria-labelledby="cohort-sources-title"
+              tabIndex={-1}
+            >
+              <h2 id="cohort-sources-title">{t("home.sourcesTitle")}</h2>
+              <div className="import-grid">
+                <section className="panel">
+                  <h3>{t("home.manualSource")}</h3>
+                  <label>
+                    {t("names")}
+                    <textarea
+                      rows={9}
+                      value={names}
+                      onChange={(e) => setNames(e.target.value)}
+                      placeholder={t("exampleNames")}
+                    />
+                  </label>
+                  <button className="primary" onClick={() => importText(names)}>
+                    {t("import")}
+                  </button>
+                  <FileInput
+                    label={t("file")}
+                    accept=".txt,.csv"
+                    onSelect={(file) => void perform(() => loadFile(file))}
                   />
-                  {t("csvHeader")}
-                </label>
-                <label>
-                  {t("column")}
-                  <select
-                    value={column}
-                    onChange={(e) => setColumn(Number(e.target.value))}
+                  <p className="hint">{t("newAccounts.fileLimit")}</p>
+                </section>
+                <section className="panel">
+                  <h3>Programs & Events Dashboard</h3>
+                  <label>
+                    {t("dashboard")}
+                    <input
+                      type="url"
+                      value={url}
+                      onChange={(e) => setUrl(e.target.value)}
+                      placeholder="https://outreachdashboard.wmflabs.org/courses/Organisation/Programme"
+                    />
+                  </label>
+                  <button disabled={busy} onClick={() => void perform(dashboard)}>
+                    {t("importDashboard")}
+                  </button>
+                </section>
+                <EventRegistrationImport onImport={importEventRegistration} />
+                <NewAccountsImport onImport={importRegistrations} />
+                <section className="panel">
+                  <h3>{t("archive")}</h3>
+                  <FileInput
+                    label={t("archive")}
+                    accept=".json"
+                    onSelect={(file) =>
+                      void perform(async () => {
+                        const current = generation.current;
+                        const imported = importArchive(await readFile(file));
+                        if (current !== generation.current) return;
+                        imported.params.selection =
+                          imported.params.creation_restriction ||
+                          imported.params.selection === "new"
+                            ? "new"
+                            : "all";
+                        imported.params.creation_restriction = false;
+                        collector.current?.stop();
+                        setProvidedDates(
+                          imported.event_registration
+                            ? {
+                                start: imported.event_registration.start,
+                                end: imported.event_registration.end,
+                              }
+                            : null,
+                        );
+                        customScopeInitialized.current =
+                          imported.params.scope === "custom";
+                        setDateChoice(
+                          imported.event_registration?.dates_confirmed
+                            ? "custom"
+                            : "",
+                        );
+                        setPendingExclusions({});
+                        setExclusions("");
+                        setS(imported);
+                        setNotice(t("saved"));
+                      })
+                    }
+                  />
+                </section>
+              </div>
+              {csv.length > 0 && (
+                <section className="panel">
+                  <h2>{t("preview")}</h2>
+                  <label className="check">
+                    <input
+                      type="checkbox"
+                      checked={csvHeader}
+                      onChange={(e) => setCsvHeader(e.target.checked)}
+                    />
+                    {t("csvHeader")}
+                  </label>
+                  <label>
+                    {t("column")}
+                    <select
+                      value={column}
+                      onChange={(e) => setColumn(Number(e.target.value))}
+                    >
+                      {csv[0].map((header, i) => (
+                        <option key={i} value={i}>
+                          {header || String(i + 1)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <div className="table-scroll">
+                    <table>
+                      <thead>
+                        <tr>
+                          {csv[0].map((header, i) => (
+                            <th key={i}>{header}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {csv
+                          .slice(csvHeader ? 1 : 0, csvHeader ? 6 : 5)
+                          .map((row, i) => (
+                            <tr key={i}>
+                              {row.map((cell, j) => (
+                                <td key={j}>{cell}</td>
+                              ))}
+                            </tr>
+                          ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <button
+                    onClick={() =>
+                      importText(
+                        csv
+                          .slice(csvHeader ? 1 : 0)
+                          .map((row) => row[column] ?? "")
+                          .join("\n"),
+                      )
+                    }
                   >
-                    {csv[0].map((header, i) => (
-                      <option key={i} value={i}>
-                        {header || String(i + 1)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <div className="table-scroll">
-                  <table>
-                    <thead>
-                      <tr>
-                        {csv[0].map((header, i) => (
-                          <th key={i}>{header}</th>
-                        ))}
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {csv
-                        .slice(csvHeader ? 1 : 0, csvHeader ? 6 : 5)
-                        .map((row, i) => (
-                          <tr key={i}>
-                            {row.map((cell, j) => (
-                              <td key={j}>{cell}</td>
-                            ))}
-                          </tr>
-                        ))}
-                    </tbody>
-                  </table>
-                </div>
-                <button
-                  onClick={() =>
-                    importText(
-                      csv
-                        .slice(csvHeader ? 1 : 0)
-                        .map((row) => row[column] ?? "")
-                        .join("\n"),
-                    )
-                  }
-                >
-                  {t("import")}
-                </button>
-              </section>
-            )}
+                    {t("import")}
+                  </button>
+                </section>
+              )}
+            </section>
           </>
         )}
         {s.stage === 1 && (

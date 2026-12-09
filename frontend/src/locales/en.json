@@ -1,7 +1,20 @@
 {
   "app": "Wikimedia Retention",
+  "home": {
+    "observatory": "Retention observatory",
+    "cohortTitle": "Analyse a cohort’s contributions in detail",
+    "cohortDescription": "See who contributed to each project, how often and when.",
+    "cohortSourceList": "Account list or TXT/CSV file, Dashboard, Event Registration, new French Wikipedia registrations or a saved JSON analysis.",
+    "cohortAction": "Choose a source",
+    "sourcesTitle": "Sources for detailed analysis",
+    "sourcesLabel": "Available sources",
+    "manualSource": "Account list",
+    "retentionTitle": "Calculate the retention rate for new accounts",
+    "retentionDescription": "Select registrations from a day, a date range or several months. Measure the share of new accounts that make at least one edit in the chosen return window, without account-level details.",
+    "retentionAction": "Open the observatory"
+  },
   "tagline": "Understand contribution paths after an event",
-  "introText": "Follow a cohort over time, on its original projects and across the Wikimedia ecosystem.",
+  "introText": "What would you like to do?",
   "steps": ["Import", "Settings", "Collect", "Results"],
   "skip": "Skip to content",
   "privacy": "Public data. No account required. No cohorts stored on the server.",

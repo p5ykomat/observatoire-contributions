@@ -1,7 +1,20 @@
 {
   "app": "Rétention Wikimédia",
+  "home": {
+    "observatory": "Observatoire de la rétention",
+    "cohortTitle": "Analyser en détail les contributions d’une cohorte",
+    "cohortDescription": "Voyez, projet par projet, qui a contribué, combien de fois et quand.",
+    "cohortSourceList": "Liste de comptes ou fichier TXT/CSV, Dashboard, Event Registration, nouveaux inscrits sur Wikipédia en français ou analyse JSON.",
+    "cohortAction": "Choisir une source",
+    "sourcesTitle": "Sources de l’analyse détaillée",
+    "sourcesLabel": "Sources disponibles",
+    "manualSource": "Liste de comptes",
+    "retentionTitle": "Calculer le taux de rétention des nouveaux comptes",
+    "retentionDescription": "Sélectionnez les inscriptions d’un jour, d’une plage de dates ou de plusieurs mois. Mesurez la part des nouveaux comptes qui font au moins une modification dans la fenêtre de retour choisie, sans détail par compte.",
+    "retentionAction": "Ouvrir l’Observatoire"
+  },
   "tagline": "Comprendre les parcours après une action",
-  "introText": "Suivez une cohorte dans le temps, sur ses projets d’origine et dans tout l’écosystème Wikimédia.",
+  "introText": "Que souhaitez-vous faire ?",
   "steps": ["Importer", "Paramétrer", "Collecter", "Résultats"],
   "skip": "Aller au contenu",
   "privacy": "Données publiques. Sans compte. Sans conservation de cohorte sur le serveur.",

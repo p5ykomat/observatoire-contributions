@@ -1028,7 +1028,7 @@ test("nouvelle analyse arrête la collecte et efface les anciens résultats", as
     .click();
   await expect(
     page.getByRole("heading", {
-      name: "Suivez une cohorte dans le temps, sur ses projets d’origine et dans tout l’écosystème Wikimédia.",
+      name: "Que souhaitez-vous faire ?",
       exact: true,
     }),
   ).toBeVisible();

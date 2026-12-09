@@ -40,7 +40,7 @@ export function EventRegistrationImport({
   }
   return (
     <section className="panel" aria-labelledby="event-import-title">
-      <h2 id="event-import-title">Event Registration</h2>
+      <h3 id="event-import-title">Event Registration</h3>
       <p>{t("eventRegistration.intro")}</p>
       <label htmlFor="event-registration-url">
         {t("eventRegistration.url")}
