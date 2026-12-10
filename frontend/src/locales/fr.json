@@ -775,6 +775,20 @@
     "accountsTitle": "Activité des comptes",
     "contributionsOn": "Contributions sur {{project}}"
   },
+  "linguaLibre": {
+    "title": "Lingua Libre sur Commons",
+    "filter": "Afficher les enregistrements Lingua Libre",
+    "help": "Le filtre repère les publications initiales identifiées sur Commons et indique le compte qui a publié le fichier.",
+    "progress": "Vérification des fichiers Commons ({{done}} sur {{total}}).",
+    "empty": "Aucun enregistrement Lingua Libre trouvé dans les contributions observées.",
+    "summary": "Enregistrements identifiés ({{count}}) · Comptes qui les ont publiés ({{accounts}})",
+    "unverified_one": "{{count}} révision n’a pas pu être vérifiée.",
+    "unverified_other": "{{count}} révisions n’ont pas pu être vérifiées.",
+    "retry": "Relancer la vérification",
+    "account": "Compte",
+    "date": "Date de publication",
+    "file": "Enregistrement sur Commons"
+  },
   "articleStats": {
     "title": "État des pages Wikipédia créées",
     "period": "Créations des comptes retenus, du {{start}} au {{end}} inclus ({{timeZone}}), selon les filtres actuels.",

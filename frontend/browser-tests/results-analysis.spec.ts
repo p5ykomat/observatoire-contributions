@@ -130,6 +130,61 @@ async function restore(page: Page, s: Session) {
   ).toBeVisible();
 }
 
+test("Lingua Libre filters observed Commons publications on demand", async ({
+  page,
+}) => {
+  const s = fixture(10);
+  const [recording, otherFile] = s.edits.filter(
+    (edit) => edit.project === "commonswiki",
+  );
+  recording.new_page = true;
+  otherFile.new_page = true;
+  let requests = 0;
+  await page.route("**/api/lingua-libre", (route) => {
+    requests++;
+    expect(route.request().postDataJSON()).toEqual({
+      revisions: [recording.revision, otherFile.revision],
+    });
+    return route.fulfill({
+      json: {
+        recordings: [
+          {
+            revision: recording.revision,
+            page_id: 104350594,
+            title: "File:Recording.wav",
+          },
+        ],
+        unverified: 0,
+      },
+    });
+  });
+
+  await restore(page, s);
+  const filter = page.getByRole("checkbox", {
+    name: "Afficher les enregistrements Lingua Libre",
+  });
+  await expect(filter).toBeVisible();
+  expect(requests).toBe(0);
+  await filter.check();
+  const section = page.getByRole("region", {
+    name: "Lingua Libre sur Commons",
+  });
+  await expect(
+    section.getByRole("link", { name: "Recording.wav" }),
+  ).toHaveAttribute("href", "https://commons.wikimedia.org/?curid=104350594");
+  await expect(
+    section.getByRole("cell", { name: recording.username }),
+  ).toBeVisible();
+  expect(requests).toBe(1);
+
+  await page.locator(".results-settings > summary").click();
+  await page
+    .locator(".results-settings")
+    .getByRole("checkbox", { name: "Commons", exact: true })
+    .uncheck();
+  await expect(filter).toHaveCount(0);
+});
+
 test("desktop results explain 24 contributions, hide zero unknowns and show UTC calendars and key figures", async ({
   page,
 }) => {

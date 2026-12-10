@@ -20,6 +20,7 @@ from backend.providers.event_registration import (
     EventRegistrationProvider,
     EventRequest,
 )
+from backend.providers.lingua_libre import LinguaLibreRequest, identify_recordings
 from backend.providers.mediawiki import MediaWikiContributionsProvider
 from backend.providers.new_accounts import (
     NewAccountsProvider,
@@ -172,6 +173,12 @@ async def contributions(body: PageRequest, request: Request):
 async def article_topics(body: ArticleRequest, request: Request):
     transport, catalog = providers(request)
     return await ArticleTopicsProvider(transport, catalog).article(body)
+
+
+@app.post("/api/lingua-libre")
+async def lingua_libre(body: LinguaLibreRequest, request: Request):
+    transport, _ = providers(request)
+    return await identify_recordings(transport, body)
 
 
 @app.post("/api/article-status")

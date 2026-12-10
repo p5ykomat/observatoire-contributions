@@ -775,6 +775,20 @@
     "accountsTitle": "Account activity",
     "contributionsOn": "Contributions on {{project}}"
   },
+  "linguaLibre": {
+    "title": "Lingua Libre on Commons",
+    "filter": "Show Lingua Libre recordings",
+    "help": "This filter identifies original publications on Commons and shows the account that uploaded each file.",
+    "progress": "Checking Commons files ({{done}} of {{total}}).",
+    "empty": "No Lingua Libre recordings found in the observed contributions.",
+    "summary": "Identified recordings ({{count}}) · Uploading accounts ({{accounts}})",
+    "unverified_one": "{{count}} revision could not be verified.",
+    "unverified_other": "{{count}} revisions could not be verified.",
+    "retry": "Retry verification",
+    "account": "Account",
+    "date": "Publication date",
+    "file": "Recording on Commons"
+  },
   "articleStats": {
     "title": "Status of created Wikipedia pages",
     "period": "Creations by retained accounts from {{start}} through {{end}} ({{timeZone}}), using the current filters.",

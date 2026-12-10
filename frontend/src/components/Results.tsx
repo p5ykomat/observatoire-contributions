@@ -18,6 +18,7 @@ import type { ArticleTopics, ArticleStatus } from "../types";
 import { ContributionAnalysis } from "./ContributionAnalysis";
 import { ContributionCalendar } from "./ContributionCalendar";
 import { KeyFigures } from "./KeyFigures";
+import { LinguaLibre } from "./LinguaLibre";
 import { observedContributions, projectActivity } from "../analysis/activity";
 import { wikipediaActivity } from "../analysis/articleTopics";
 import { localDay, todayIn } from "../analysis/timeZone";
@@ -909,6 +910,9 @@ export function Results({
           </div>
         </details>
       </section>
+      {r.enabled && r.projects.some((project) => project.id === "commonswiki") && (
+        <LinguaLibre edits={contributions} timeZone={r.timeZone} />
+      )}
       {r.start && r.end && (
         <section className="panel" aria-label={t("calendar.title")}>
           <ContributionCalendar
